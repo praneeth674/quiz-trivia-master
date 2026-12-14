@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Quiz & Trivia Master</title>
+<style>
+  :root {
+    --bg: #070d1b;
+    --bg-2: #0d172c;
+    --card: #121f3b;
+    --card-2: #18294d;
+    --accent: #3b82f6;
+    --accent-2: #22d3ee;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: rgba(148, 163, 184, 0.16);
+    --radius: 18px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #13254a 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Sinhala", sans-serif;
+    display: flex;
+    justify-content: center;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 460px;
+    min-height: 100vh;
+    background: linear-gradient(180deg, rgba(13,23,44,0.92) 0%, rgba(7,13,27,0.98) 100%);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 0 40px rgba(0,0,0,0.65);
+  }
+
+  .screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    padding: 18px 18px 88px;
+    animation: fadeIn 0.22s ease;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Welcome Screen */
+  .welcome-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+    padding-bottom: 20px;
+  }
+
+  .logo-badge {
+    width: 96px;
+    height: 96px;
+    border-radius: 28px;
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 46px;
+    box-shadow: 0 14px 32px rgba(37, 99, 235, 0.45);
+    border: 2px solid rgba(255,255,255,0.2);
+  }
+
+  .app-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+
+  .app-subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 310px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    width: 100%;
+    max-width: 310px;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.4);
+  }
+
+  .btn-secondary {
+    width: 100%;
+    max-width: 310px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-ghost {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    font-size: 13px;
+    border-radius: 12px;
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #fff;
+  }
+
+  .btn-danger {
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+  }
+
+  /* Top Bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #ea580c);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: #0b1120;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent-2);
+  }
+
+  .stat-lbl {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .daily-banner {
+    background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(37,99,235,0.22));
+    border: 1px solid rgba(245,158,11,0.4);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    cursor: pointer;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .diff-pills {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .diff-pill {
+    flex: 1;
+    padding: 8px;
+    border-radius: 11px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .diff-pill.active {
+    background: rgba(59, 130, 246, 0.22);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .cat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 14px;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cat-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(59, 130, 246, 0.55);
+    background: var(--card-2);
+  }
+
+  .cat-icon {
+    font-size: 28px;
+  }
+
+  .cat-name {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .cat-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Gameplay */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .timer-ring {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 3px solid var(--accent-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+  }
+
+  .timer-ring.danger {
+    border-color: var(--red);
+    color: #fca5a5;
+  }
+
+  .progress-track {
+    height: 7px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.25s ease;
+  }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+
+  .q-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.2);
+    color: #93c5fd;
+    margin-bottom: 10px;
+  }
+
+  .q-text {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 15px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: var(--card-2);
+    border-color: rgba(148,163,184,0.35);
+  }
+
+  .opt-btn:disabled {
+    cursor: default;
+  }
+
+  .opt-key {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .opt-btn.correct {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: var(--green);
+  }
+
+  .opt-btn.wrong {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: var(--red);
+  }
+
+  .opt-btn.hidden-opt {
+    opacity: 0.25;
+    pointer-events: none;
+  }
+
+  .lifelines-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .life-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 8px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .life-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .feedback-box {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 14px;
+    margin-bottom: 14px;
+    display: none;
+  }
+
+  .feedback-box.show {
+    display: block;
+  }
+
+  /* Result */
+  .result-hero {
+    text-align: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 24px 18px;
+    margin-bottom: 16px;
+  }
+
+  .trophy-big {
+    font-size: 56px;
+    margin-bottom: 8px;
+  }
+
+  .score-big {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--gold);
+    margin: 6px 0;
+  }
+
+  /* Leaderboard & Customize */
+  .lb-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+
+  .lb-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .rank-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  .rank-1 { background: rgba(245,158,11,0.25); color: #fcd34d; }
+  .rank-2 { background: rgba(148,163,184,0.25); color: #e2e8f0; }
+  .rank-3 { background: rgba(234,88,12,0.25); color: #fdba74; }
+
+  .form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .field {
+    margin-bottom: 10px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .field input, .field select, .field textarea {
+    width: 100%;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+  }
+
+  .q-list-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 12px;
+    margin-bottom: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 460px;
+    background: rgba(10, 18, 36, 0.95);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 8px 6px 10px;
+    z-index: 20;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+
+  .nav-btn.active {
+    color: var(--accent-2);
+  }
+
+  .nav-btn span:first-child {
+    font-size: 18px;
+  }
+
+  .small-muted {
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- 1. WELCOME & SPLASH SCREEN -->
+  <section id="screen-welcome" class="screen active">
+    <div class="welcome-wrap">
+      <div class="logo-badge" id="ui-logo">⚡</div>
+      <h1 class="app-title" id="ui-app-title">Quiz & Trivia Master</h1>
+      <p class="app-subtitle" id="ui-app-subtitle">
+        සාමාන්‍ය දැනුම, විද්‍යාව සහ බුද්ධි පරීක්ෂණ ප්‍රශ්න සමඟ ඔබේ දැනුම අත්හදා බලන්න.
+      </p>
+
+      <div style="width:100%; max-width:310px; margin-bottom:4px;">
+        <input id="player-name-input" type="text" placeholder="ඔබේ නම ඇතුළත් කරන්න (Player Name)"
+          style="width:100%; padding:12px 14px; border-radius:13px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:14px; text-align:center;" />
+      </div>
+
+      <button class="btn btn-primary" onclick="startFromWelcome()">▶ PLAY NOW</button>
+      <button class="btn btn-secondary" onclick="goScreen('screen-customize')">⚙️ Customize Questions & App</button>
+    </div>
+  </section>
+
+  <!-- 2. HOME DASHBOARD -->
+  <section id="screen-home" class="screen">
+    <div class="top-bar">
+      <div class="user-pill">
+        <div class="avatar" id="home-avatar">K</div>
+        <div>
+          <div style="font-size:13px; font-weight:700;" id="home-player-name">Kasun</div>
+          <div style="font-size:11px; color:var(--muted);" id="home-level-label">Level 1 • Rookie</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" onclick="goScreen('screen-customize')">⚙️ Edit</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val" id="stat-coins">0</div>
+        <div class="stat-lbl">Total Points</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-streak">0</div>
+        <div class="stat-lbl">Best Streak 🔥</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-qcount">0</div>
+        <div class="stat-lbl">Questions</div>
+      </div>
+    </div>
+
+    <div class="daily-banner" onclick="startQuiz('DAILY', 'All')">
+      <div>
+        <div style="font-size:14px; font-weight:800; color:#fcd34d;">🌟 Daily Challenge</div>
+        <div style="font-size:12px; color:#e2e8f0; margin-top:2px;">අද දින විශේෂ ප්‍රශ්න 5ක් • Bonus Points!</div>
+      </div>
+      <div style="font-size:22px;">➜</div>
+    </div>
+
+    <div class="section-title">
+      <span>Difficulty Level</span>
+    </div>
+    <div class="diff-pills" id="diff-pills">
+      <div class="diff-pill active" data-diff="All" onclick="selectDiff('All')">All</div>
+      <div class="diff-pill" data-diff="Easy" onclick="selectDiff('Easy')">Easy</div>
+      <div class="diff-pill" data-diff="Medium" onclick="selectDiff('Medium')">Medium</div>
+      <div class="diff-pill" data-diff="Hard" onclick="selectDiff('Hard')">Hard</div>
+    </div>
+
+    <div class="section-title">
+      <span>Categories</span>
+      <span class="small-muted" style="cursor:pointer; color:var(--accent-2);" onclick="startQuiz('ALL_CATS', selectedDiff)">Play Mix ▶</span>
+    </div>
+    <div class="cat-grid" id="category-grid"></div>
+  </section>
+
+  <!-- 3. QUIZ GAMEPLAY SCREEN -->
+  <section id="screen-quiz" class="screen">
+    <div class="quiz-header">
+      <button class="btn btn-ghost" onclick="quitQuiz()">✕ Exit</button>
+      <div style="text-align:center;">
+        <div style="font-size:13px; font-weight:700;" id="quiz-progress-text">Question 1 / 5</div>
+        <div style="font-size:11px; color:var(--gold);" id="quiz-live-score">Score: 0 • Streak: 0</div>
+      </div>
+      <div class="timer-ring" id="timer-display">15</div>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="lifelines-bar">
+      <button class="life-btn" id="life-5050" onclick="use5050()">✂️ 50:50</button>
+      <button class="life-btn" id="life-skip" onclick="useSkip()">⏭ Skip</button>
+      <button class="life-btn" id="life-time" onclick="useAddTime()">⏱ +10s</button>
+    </div>
+
+    <div class="question-card">
+      <span class="q-tag" id="q-category-tag">General Knowledge • Easy</span>
+      <p class="q-text" id="q-text">Loading question...</p>
+    </div>
+
+    <div class="options-list" id="options-list"></div>
+
+    <div class="feedback-box" id="feedback-box">
+      <div id="feedback-title" style="font-weight:800; font-size:14px; margin-bottom:4px;"></div>
+      <div id="feedback-desc" style="font-size:13px; color:#cbd5e1; line-height:1.45;"></div>
+    </div>
+
+    <button class="btn btn-primary" style="max-width:100%; display:none;" id="next-q-btn" onclick="nextQuestion()">
+      Next Question ➜
+    </button>
+  </section>
+
+  <!-- 4. RESULT & SCORE SCREEN -->
+  <section id="screen-result" class="screen">
+    <div class="result-hero">
+      <div class="trophy-big" id="res-trophy">🏆</div>
+      <div style="font-size:14px; color:var(--muted);" id="res-label">Round Complete!</div>
+      <div class="score-big" id="res-points">+0 pts</div>
+      <div style="font-size:14px; font-weight:700;" id="res-accuracy">0 / 0 Correct</div>
+      <div style="font-size:12px; color:var(--accent-2); margin-top:6px;" id="res-level-msg"></div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button class="btn btn-primary" style="max-width:100%;" onclick="replayLastQuiz()">↻ Play Again</button>
+      <button class="btn btn-secondary" style="max-width:100%;" onclick="goScreen('screen-leaderboard')">🏅 View Leaderboard</button>
+      <button class="btn btn-secondary" style="max-width:100%;" onclick="goScreen('screen-home')">🏠 Back to Home</button>
+    </div>
+  </section>
+
+  <!-- 5. LEADERBOARD & REWARDS SCREEN -->
+  <section id="screen-leaderboard" class="screen">
+    <div class="top-bar">
+      <h2 style="margin:0; font-size:20px;">🏅 Leaderboard & Ranks</h2>
+      <button class="btn btn-ghost" onclick="resetLeaderboard()">Reset</button>
+    </div>
+    <p class="small-muted" style="margin-top:0;">ඔබේ සහ අනෙකුත් ක්‍රීඩකයන්ගේ ඉහළම ලකුණු (Local Device Storage):</p>
+    <div id="leaderboard-list"></div>
+  </section>
+
+  <!-- 6. CUSTOMIZE SCREEN (Questions, Categories & Settings) -->
+  <section id="screen-customize" class="screen">
+    <div class="top-bar">
+      <h2 style="margin:0; font-size:20px;">⚙️ Customize App</h2>
+      <button class="btn btn-danger" style="padding:8px 11px; font-size:12px;" onclick="resetAllDefaults()">Reset Default</button>
+    </div>
+
+    <div class="form-card">
+      <div style="font-weight:700; margin-bottom:10px;">📱 App & Game Settings</div>
+      <div class="field">
+        <label>App Name</label>
+        <input type="text" id="cfg-title" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="field">
+          <label>Timer (Seconds)</label>
+          <input type="number" id="cfg-timer" min="5" max="120" />
+        </div>
+        <div class="field">
+          <label>Points per Answer</label>
+          <input type="number" id="cfg-points" min="5" max="500" />
+        </div>
+      </div>
+      <button class="btn btn-success" style="width:100%;" onclick="saveSettings()">💾 Save Settings</button>
+    </div>
+
+    <div class="form-card">
+      <div style="font-weight:700; margin-bottom:10px;">➕ Add New Question</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="field">
+          <label>Category</label>
+          <select id="new-q-cat"></select>
+        </div>
+        <div class="field">
+          <label>Difficulty</label>
+          <select id="new-q-diff">
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Question Text</label>
+        <textarea id="new-q-text" rows="2" placeholder="ප්‍රශ්නය මෙහි ලියන්න..."></textarea>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="field"><label>Option A</label><input type="text" id="opt-0" /></div>
+        <div class="field"><label>Option B</label><input type="text" id="opt-1" /></div>
+        <div class="field"><label>Option C</label><input type="text" id="opt-2" /></div>
+        <div class="field"><label>Option D</label><input type="text" id="opt-3" /></div>
+      </div>
+      <div class="field">
+        <label>Correct Answer</label>
+        <select id="new-q-ans">
+          <option value="0">Option A</option>
+          <option value="1">Option B</option>
+          <option value="2">Option C</option>
+          <option value="3">Option D</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Short Explanation (Optional)</label>
+        <input type="text" id="new-q-exp" placeholder="කෙටි පැහැදිලි කිරීම..." />
+      </div>
+      <button class="btn btn-primary" style="width:100%; max-width:100%;" onclick="addCustomQuestion()">+ Add Question</button>
+    </div>
+
+    <div class="section-title">
+      <span>Existing Questions (<span id="custom-q-total">0</span>)</span>
+    </div>
+    <div id="custom-q-list"></div>
+  </section>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="screen-home" onclick="goScreen('screen-home')">
+      <span>🏠</span><span>Home</span>
+    </button>
+    <button class="nav-btn" data-target="screen-quiz" onclick="startQuiz('ALL_CATS', selectedDiff)">
+      <span>🎮</span><span>Play</span>
+    </button>
+    <button class="nav-btn" data-target="screen-leaderboard" onclick="goScreen('screen-leaderboard')">
+      <span>🏆</span><span>Ranks</span>
+    </button>
+    <button class="nav-btn" data-target="screen-customize" onclick="goScreen('screen-customize')">
+      <span>⚙️</span><span>Customize</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+/* =========================================================================
+   CUSTOMIZE SECTION 1: DEFAULT CONFIG & CATEGORIES
+   ඔබට අවශ්‍ය පරිදි App Name, Timer, Points සහ Categories මෙහි වෙනස් කළ හැක.
+   ========================================================================= */
+const DEFAULT_CONFIG = {
+  appName: "Quiz & Trivia Master",
+  subtitle: "සාමාන්‍ය දැනුම, විද්‍යාව සහ බුද්ධි පරීක්ෂණ ප්‍රශ්න සමඟ ඔබේ දැනුම අත්හදා බලන්න.",
+  logo: "⚡",
+  timerSec: 15,
+  basePoints: 20,
+  questionsPerRound: 5
+};
+
+const CATEGORIES = [
+  { id: "GK", name: "General Knowledge", icon: "🌍" },
+  { id: "TECH", name: "Science & Tech", icon: "🔬" },
+  { id: "LOGIC", name: "Brain Teasers", icon: "🧠" },
+  { id: "MEDIA", name: "Culture & Media", icon: "🎬" }
+];
+
+/* =========================================================================
+   CUSTOMIZE SECTION 2: DEFAULT QUESTIONS BANK
+   ප්‍රශ්න එකතු කිරීමට හෝ වෙනස් කිරීමට මෙම array එක edit කරන්න.
+   ========================================================================= */
+const DEFAULT_QUESTIONS = [
+  {
+    id: 1, category: "TECH", difficulty: "Easy",
+    q: "පරිගණකයක තොරතුරු තාවකාලිකව ගබඩා කර තබා ගන්නා ප්‍රධාන මතකය කුමක්ද?",
+    options: ["Hard Disk", "RAM", "Power Supply", "Monitor"],
+    answer: 1,
+    exp: "RAM (Random Access Memory) මඟින් දැනට ක්‍රියාත්මක වන වැඩසටහන් සහ දත්ත වේගයෙන් පරිශීලනය කරයි."
+  },
+  {
+    id: 2, category: "GK", difficulty: "Medium",
+    q: "සෞරග්‍රහ මණ්ඩලයේ සූර්යයාට ආසන්නම ග්‍රහලෝකය කුමක්ද?",
+    options: ["Venus (සිකුරු)", "Mars (අඟහරු)", "Mercury (බුධ)", "Earth (පෘථිවිය)"],
+    answer: 2,
+    exp: "සූර්යයාගේ සිට පළමු ග්‍රහලෝකය බුධ (Mercury) වේ."
+  },
+  {
+    id: 3, category: "LOGIC", difficulty: "Medium",
+    q: "මාසයකට දින 30ක් ඇති මාස කීයක් වසරකට තිබේද?",
+    options: ["4ක්", "6ක්", "11ක්", "12ක්"],
+    answer: 2,
+    exp: "පෙබරවාරි හැර අනෙකුත් මාස 11ටම අවම වශයෙන් දින 30ක් ඇත."
+  },
+  {
+    id: 4, category: "TECH", difficulty: "Easy",
+    q: "Which protocol is primarily used to load web pages securely (HTTPS)?",
+    options: ["FTP", "TLS / SSL", "SMTP", "DHCP"],
+    answer: 1,
+    exp: "HTTPS encrypts communication using TLS/SSL protocols."
+  },
+  {
+    id: 5, category: "GK", difficulty: "Easy",
+    q: "What is the capital city of Japan?",
+    options: ["Seoul", "Kyoto", "Tokyo", "Osaka"],
+    answer: 2,
+    exp: "Tokyo is the capital and largest metropolitan area of Japan."
+  },
+  {
+    id: 6, category: "LOGIC", difficulty: "Hard",
+    q: "2, 6, 12, 20, 30... රටාවේ ඊළඟ සංඛ්‍යාව කුමක්ද?",
+    options: ["36", "40", "42", "48"],
+    answer: 2,
+    exp: "වෙනස +4, +6, +8, +10, +12 ලෙස වැඩි වේ. 30 + 12 = 42."
+  },
+  {
+    id: 7, category: "MEDIA", difficulty: "Easy",
+    q: "Which medium is best suited for ambient & lo-fi background soundscapes?",
+    options: ["Soft pads & gentle textures", "Heavy siren alarms", "Distorted clipping noise", "Static white bursts"],
+    answer: 0,
+    exp: "Warm pads and gentle textures create calm, atmospheric listening spaces."
+  },
+  {
+    id: 8, category: "TECH", difficulty: "Medium",
+    q: "ජලයේ රසායනික සූත්‍රය කුමක්ද?",
+    options: ["CO2", "H2O", "NaCl", "O2"],
+    answer: 1,
+    exp: "ජල අණුවක හයිඩ්‍රජන් පරමාණු 2ක් සහ ඔක්සිජන් පරමාණු 1ක් අඩංගු වේ (H2O)."
+  }
+];
+
+const STORAGE_KEYS = {
+  CONFIG: "qtm_config_v1",
+  QUESTIONS: "qtm_questions_v1",
+  PROFILE: "qtm_profile_v1",
+  LEADERBOARD: "qtm_leaderboard_v1"
+};
+
+let config = loadJSON(STORAGE_KEYS.CONFIG, DEFAULT_CONFIG);
+let questions = loadJSON(STORAGE_KEYS.QUESTIONS, DEFAULT_QUESTIONS);
+let profile = loadJSON(STORAGE_KEYS.PROFILE, {
+  name: "Player One",
+  totalPoints: 0,
+  bestStreak: 0,
+  answeredCount: 0
+});
+let leaderboard = loadJSON(STORAGE_KEYS.LEADERBOARD, [
+  { name: "Nimal", points: 240, streak: 5 },
+  { name: "Kavindi", points: 180, streak: 4 },
+  { name: "Tharindu", points: 120, streak: 3 }
+]);
+
+let selectedDiff = "All";
+let session = null;
+let lastQuizArgs = { mode: "ALL_CATS", diff: "All" };
+
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+  } catch {
+    return JSON.parse(JSON.stringify(fallback));
+  }
+}
+
+function saveJSON(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+}
+
+function goScreen(screenId) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  const target = document.getElementById(screenId);
+  if (target) target.classList.add("active");
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.target === screenId);
+  });
+
+  if (screenId === "screen-home") renderHome();
+  if (screenId === "screen-leaderboard") renderLeaderboard();
+  if (screenId === "screen-customize") renderCustomize();
+}
+
+function startFromWelcome() {
+  const inputVal = document.getElementById("player-name-input").value.trim();
+  if (inputVal) {
+    profile.name = inputVal;
+    saveJSON(STORAGE_KEYS.PROFILE, profile);
+  }
+  goScreen("screen-home");
+}
+
+function getLevelInfo(pts) {
+  const level = Math.floor(pts / 100) + 1;
+  const titles = ["Rookie", "Explorer", "Thinker", "Strategist", "Quiz Master", "Grandmaster"];
+  const title = titles[Math.min(level - 1, titles.length - 1)];
+  return { level, title };
+}
+
+function renderHome() {
+  document.getElementById("ui-logo").textContent = config.logo;
+  document.getElementById("ui-app-title").textContent = config.appName;
+  document.getElementById("ui-app-subtitle").textContent = config.subtitle;
+  document.getElementById("player-name-input").value = profile.name;
+
+  const { level, title } = getLevelInfo(profile.totalPoints);
+  document.getElementById("home-player-name").textContent = profile.name;
+  document.getElementById("home-avatar").textContent = (profile.name[0] || "P").toUpperCase();
+  document.getElementById("home-level-label").textContent = `Level ${level} • ${title}`;
+
+  document.getElementById("stat-coins").textContent = profile.totalPoints;
+  document.getElementById("stat-streak").textContent = profile.bestStreak;
+  document.getElementById("stat-qcount").textContent = questions.length;
+
+  const grid = document.getElementById("category-grid");
+  grid.innerHTML = "";
+  CATEGORIES.forEach(cat => {
+    const count = questions.filter(q =>
+      q.category === cat.id && (selectedDiff === "All" || q.difficulty === selectedDiff)
+    ).length;
+
+    const card = document.createElement("div");
+    card.className = "cat-card";
+    card.onclick = () => startQuiz(cat.id, selectedDiff);
+    card.innerHTML = `
+      <div class="cat-icon">${cat.icon}</div>
+      <div class="cat-name">${cat.name}</div>
+      <div class="cat-meta">${count} Questions • Tap to Play</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function selectDiff(diff) {
+  selectedDiff = diff;
+  document.querySelectorAll(".diff-pill").forEach(el => {
+    el.classList.toggle("active", el.dataset.diff === diff);
+  });
+  renderHome();
+}
+
+function startQuiz(mode, diff) {
+  lastQuizArgs = { mode, diff };
+  let pool = [...questions];
+
+  if (mode !== "DAILY" && mode !== "ALL_CATS") {
+    pool = pool.filter(q => q.category === mode);
+  }
+  if (diff && diff !== "All") {
+    const filteredDiff = pool.filter(q => q.difficulty === diff);
+    if (filteredDiff.length > 0) pool = filteredDiff;
+  }
+  if (pool.length === 0) pool = [...questions];
+
+  pool.sort(() => Math.random() - 0.5);
+  const selected = pool.slice(0, Math.min(config.questionsPerRound, pool.length));
+
+  session = {
+    mode,
+    questions: selected,
+    index: 0,
+    score: 0,
+    correct: 0,
+    streak: 0,
+    maxStreak: 0,
+    timeLeft: config.timerSec,
+    timerId: null,
+    used5050: false,
+    usedSkip: false,
+    usedTime: false,
+    answered: false
+  };
+
+  goScreen("screen-quiz");
+  loadQuestion();
+}
+
+function loadQuestion() {
+  clearInterval(session.timerId);
+  const q = session.questions[session.index];
+  session.answered = false;
+  session.timeLeft = config.timerSec;
+
+  document.getElementById("quiz-progress-text").textContent =
+    `Question ${session.index + 1} / ${session.questions.length}`;
+  document.getElementById("quiz-live-score").textContent =
+    `Score: ${session.score} • Streak: ${session.streak} 🔥`;
+  document.getElementById("progress-fill").style.width =
+    `${(session.index / session.questions.length) * 100}%`;
+
+  const catObj = CATEGORIES.find(c => c.id === q.category);
+  const catLabel = catObj ? catObj.name : q.category;
+  document.getElementById("q-category-tag").textContent =
+    `${catLabel} • ${q.difficulty}`;
+  document.getElementById("q-text").textContent = q.q;
+
+  document.getElementById("feedback-box").classList.remove("show");
+  document.getElementById("next-q-btn").style.display = "none";
+
+  document.getElementById("life-5050").disabled = session.used5050;
+  document.getElementById("life-skip").disabled = session.usedSkip;
+  document.getElementById("life-time").disabled = session.usedTime;
+
+  const optList = document.getElementById("options-list");
+  optList.innerHTML = "";
+  const keys = ["A", "B", "C", "D"];
+
+  q.options.forEach((optText, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.dataset.idx = idx;
+    btn.innerHTML = `<span class="opt-key">${keys[idx]}</span><span>${optText}</span>`;
+    btn.onclick = () => selectAnswer(idx);
+    optList.appendChild(btn);
+  });
+
+  updateTimerUI();
+  session.timerId = setInterval(() => {
+    session.timeLeft -= 1;
+    updateTimerUI();
+    if (session.timeLeft <= 0) {
+      clearInterval(session.timerId);
+      selectAnswer(-1);
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const el = document.getElementById("timer-display");
+  el.textContent = session.timeLeft;
+  el.classList.toggle("danger", session.timeLeft <= 5);
+}
+
+function selectAnswer(chosenIdx) {
+  if (session.answered) return;
+  session.answered = true;
+  clearInterval(session.timerId);
+
+  const q = session.questions[session.index];
+  const buttons = document.querySelectorAll(".opt-btn");
+  buttons.forEach(b => (b.disabled = true));
+
+  const fbBox = document.getElementById("feedback-box");
+  const fbTitle = document.getElementById("feedback-title");
+  const fbDesc = document.getElementById("feedback-desc");
+
+  if (chosenIdx === q.answer) {
+    session.correct += 1;
+    session.streak += 1;
+    session.maxStreak = Math.max(session.maxStreak, session.streak);
+    const bonus = session.streak > 1 ? (session.streak - 1) * 5 : 0;
+    const earned = config.basePoints + bonus;
+    session.score += earned;
+
+    if (buttons[chosenIdx]) buttons[chosenIdx].classList.add("correct");
+    fbTitle.style.color = "#34d399";
+    fbTitle.textContent = `✓ Correct! +${earned} pts${bonus > 0 ? ` (Streak +${bonus})` : ""}`;
+  } else {
+    session.streak = 0;
+    if (chosenIdx >= 0 && buttons[chosenIdx]) buttons[chosenIdx].classList.add("wrong");
+    if (buttons[q.answer]) buttons[q.answer].classList.add("correct");
+    fbTitle.style.color = "#f87171";
+    fbTitle.textContent = chosenIdx < 0 ? "⏱ Time Up!" : "✕ Not Quite!";
+  }
+
+  fbDesc.textContent = q.exp || `Correct answer: ${q.options[q.answer]}`;
+  fbBox.classList.add("show");
+
+  document.getElementById("quiz-live-score").textContent =
+    `Score: ${session.score} • Streak: ${session.streak} 🔥`;
+
+  const nextBtn = document.getElementById("next-q-btn");
+  nextBtn.style.display = "inline-flex";
+  nextBtn.textContent =
+    session.index + 1 >= session.questions.length ? "See Results 🏆" : "Next Question ➜";
+}
+
+function use5050() {
+  if (session.used5050 || session.answered) return;
+  session.used5050 = true;
+  document.getElementById("life-5050").disabled = true;
+
+  const q = session.questions[session.index];
+  const wrongIndices = [0, 1, 2, 3].filter(i => i !== q.answer && i < q.options.length);
+  wrongIndices.sort(() => Math.random() - 0.5);
+  const toHide = wrongIndices.slice(0, 2);
+
+  document.querySelectorAll(".opt-btn").forEach(btn => {
+    if (toHide.includes(Number(btn.dataset.idx))) {
+      btn.classList.add("hidden-opt");
+    }
+  });
+}
+
+function useSkip() {
+  if (session.usedSkip || session.answered) return;
+  session.usedSkip = true;
+  document.getElementById("life-skip").disabled = true;
+  advanceOrFinish();
+}
+
+function useAddTime() {
+  if (session.usedTime || session.answered) return;
+  session.usedTime = true;
+  document.getElementById("life-time").disabled = true;
+  session.timeLeft += 10;
+  updateTimerUI();
+}
+
+function nextQuestion() {
+  advanceOrFinish();
+}
+
+function advanceOrFinish() {
+  if (session.index + 1 < session.questions.length) {
+    session.index += 1;
+    loadQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function quitQuiz() {
+  clearInterval(session.timerId);
+  goScreen("screen-home");
+}
+
+function finishQuiz() {
+  clearInterval(session.timerId);
+  const prevLevel = getLevelInfo(profile.totalPoints).level;
+
+  profile.totalPoints += session.score;
+  profile.bestStreak = Math.max(profile.bestStreak, session.maxStreak);
+  profile.answeredCount += session.questions.length;
+  saveJSON(STORAGE_KEYS.PROFILE, profile);
+
+  const newLevelInfo = getLevelInfo(profile.totalPoints);
+
+  leaderboard.push({
+    name: profile.name,
+    points: session.score,
+    streak: session.maxStreak
+  });
+  leaderboard.sort((a, b) => b.points - a.points);
+  leaderboard = leaderboard.slice(0, 10);
+  saveJSON(STORAGE_KEYS.LEADERBOARD, leaderboard);
+
+  document.getElementById("res-points").textContent = `+${session.score} pts`;
+  document.getElementById("res-accuracy").textContent =
+    `${session.correct} / ${session.questions.length} Correct • Best Streak ${session.maxStreak} 🔥`;
+
+  const ratio = session.correct / Math.max(1, session.questions.length);
+  document.getElementById("res-trophy").textContent = ratio >= 0.7 ? "🏆" : ratio >= 0.4 ? "🥈" : "🎯";
+  document.getElementById("res-level-msg").textContent =
+    newLevelInfo.level > prevLevel
+      ? `🎉 Level Up! You reached Level ${newLevelInfo.level} (${newLevelInfo.title})`
+      : `Current Rank: Level ${newLevelInfo.level} • ${newLevelInfo.title}`;
+
+  goScreen("screen-result");
+}
+
+function replayLastQuiz() {
+  startQuiz(lastQuizArgs.mode, lastQuizArgs.diff);
+}
+
+function renderLeaderboard() {
+  const list = document.getElementById("leaderboard-list");
+  list.innerHTML = "";
+
+  leaderboard.forEach((entry, idx) => {
+    const rankClass = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
+    const row = document.createElement("div");
+    row.className = "lb-item";
+    row.innerHTML = `
+      <div class="lb-left">
+        <div class="rank-badge ${rankClass}">#${idx + 1}</div>
+        <div>
+          <div style="font-weight:700; font-size:14px;">${entry.name}</div>
+          <div style="font-size:11px; color:var(--muted);">Streak: ${entry.streak} 🔥</div>
+        </div>
+      </div>
+      <div style="font-weight:800; color:var(--gold); font-size:15px;">${entry.points} pts</div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function resetLeaderboard() {
+  leaderboard = [{ name: profile.name, points: profile.totalPoints, streak: profile.bestStreak }];
+  saveJSON(STORAGE_KEYS.LEADERBOARD, leaderboard);
+  renderLeaderboard();
+}
+
+function renderCustomize() {
+  document.getElementById("cfg-title").value = config.appName;
+  document.getElementById("cfg-timer").value = config.timerSec;
+  document.getElementById("cfg-points").value = config.basePoints;
+
+  const catSelect = document.getElementById("new-q-cat");
+  catSelect.innerHTML = "";
+  CATEGORIES.forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c.id;
+    opt.textContent = `${c.icon} ${c.name}`;
+    catSelect.appendChild(opt);
+  });
+
+  document.getElementById("custom-q-total").textContent = questions.length;
+  const qList = document.getElementById("custom-q-list");
+  qList.innerHTML = "";
+
+  questions.forEach((item, i) => {
+    const div = document.createElement("div");
+    div.className = "q-list-item";
+    div.innerHTML = `
+      <div>
+        <div style="font-size:11px; color:var(--accent-2); font-weight:700;">${item.category} • ${item.difficulty}</div>
+        <div style="font-size:13px; font-weight:600; margin-top:3px;">${item.q}</div>
+        <div style="font-size:11px; color:var(--muted); margin-top:3px;">Ans: ${item.options[item.answer]}</div>
+      </div>
+      <button class="btn btn-danger" style="padding:6px 10px; font-size:11px;" onclick="deleteQuestion(${i})">Delete</button>
+    `;
+    qList.appendChild(div);
+  });
+}
+
+function saveSettings() {
+  const title = document.getElementById("cfg-title").value.trim();
+  const timerSec = Math.max(5, Math.min(120, Number(document.getElementById("cfg-timer").value) || 15));
+  const basePoints = Math.max(5, Math.min(500, Number(document.getElementById("cfg-points").value) || 20));
+
+  config.appName = title || DEFAULT_CONFIG.appName;
+  config.timerSec = timerSec;
+  config.basePoints = basePoints;
+  saveJSON(STORAGE_KEYS.CONFIG, config);
+  renderHome();
+  alert("Settings saved!");
+}
+
+function addCustomQuestion() {
+  const qText = document.getElementById("new-q-text").value.trim();
+  const opts = [
+    document.getElementById("opt-0").value.trim(),
+    document.getElementById("opt-1").value.trim(),
+    document.getElementById("opt-2").value.trim(),
+    document.getElementById("opt-3").value.trim()
+  ];
+  const ans = Number(document.getElementById("new-q-ans").value);
+  const category = document.getElementById("new-q-cat").value;
+  const difficulty = document.getElementById("new-q-diff").value;
+  const exp = document.getElementById("new-q-exp").value.trim();
+
+  if (!qText || opts.some(o => !o)) {
+    alert("කරුණාකර ප්‍රශ්නය සහ A, B, C, D පිළිතුරු 4ම සම්පූර්ණ කරන්න.");
+    return;
+  }
+
+  questions.unshift({
+    id: Date.now(),
+    category,
+    difficulty,
+    q: qText,
+    options: opts,
+    answer: ans,
+    exp
+  });
+  saveJSON(STORAGE_KEYS.QUESTIONS, questions);
+
+  document.getElementById("new-q-text").value = "";
+  document.getElementById("opt-0").value = "";
+  document.getElementById("opt-1").value = "";
+  document.getElementById("opt-2").value = "";
+  document.getElementById("opt-3").value = "";
+  document.getElementById("new-q-exp").value = "";
+
+  renderCustomize();
+  alert("New question added!");
+}
+
+function deleteQuestion(index) {
+  if (questions.length <= 1) {
+    alert("අවම වශයෙන් එක් ප්‍රශ්නයක්වත් ඇප් එකේ තිබිය යුතුයි.");
+    return;
+  }
+  questions.splice(index, 1);
+  saveJSON(STORAGE_KEYS.QUESTIONS, questions);
+  renderCustomize();
+}
+
+function resetAllDefaults() {
+  if (!confirm("සියලුම Questions සහ Settings මුල් තත්ත්වයට Reset කරන්නද?")) return;
+  config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+  saveJSON(STORAGE_KEYS.CONFIG, config);
+  saveJSON(STORAGE_KEYS.QUESTIONS, questions);
+  renderCustomize();
+  renderHome();
+}
+
+renderHome();
+</script>
+</body>
+</html>
